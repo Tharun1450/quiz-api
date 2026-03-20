@@ -1,8 +1,12 @@
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 urlpatterns = [
+    # Redirect base URL to API docs automatically
+    path('', RedirectView.as_view(url='/api/docs/', permanent=False)),
+    
     path('admin/', admin.site.urls),
 
     # API v1
