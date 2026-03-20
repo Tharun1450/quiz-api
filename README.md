@@ -263,3 +263,5 @@ analytics/              # Stats + leaderboard
 | Correct answers exposure | Separate serializers: `ChoiceSerializer` (no `is_correct`) vs `ChoiceWithAnswerSerializer` |
 | Performance on list views | `select_related` + `prefetch_related` + caching |
 | Stats staying consistent | Stats updated atomically on attempt completion |
+#   q u i z - a p i  
+ 
