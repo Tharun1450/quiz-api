@@ -1,267 +1,241 @@
-# AI-Powered Quiz API
+# 🧠 AI-Powered Quiz API
 
-A comprehensive **REST API** for a quiz application built with **Django**, **Django REST Framework**, and **PostgreSQL**. Features AI-powered quiz generation via **Google Gemini**, JWT authentication, role-based permissions, analytics, and Swagger documentation.
+> An interactive educational quiz platform API built with Django REST Framework. Users can register, authenticate via JWT, and generate real-time quizzes on any topic using Google Gemini AI. The system tracks attempts, records individual answers, prevents score tampering, and provides performance analytics.
 
 ---
 
-## 🚀 Quick Start
+## ✨ Features
+
+- 🔐 JWT Authentication with role-based access (user / admin)
+- 🤖 AI-generated quiz questions via Google Gemini
+- 📝 Stateful attempt tracking (start → answer → complete)
+- 📊 Personal analytics & leaderboard
+- 🛡️ Score tamper protection (atomic state machine)
+- 📖 Interactive Swagger docs
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Backend | Django + Django REST Framework |
+| Database | PostgreSQL |
+| Auth | JWT (SimpleJWT) |
+| AI | Google Gemini 1.5 Flash |
+| Deployment | Render |
+
+---
+
+## ⚡ Local Setup
 
 ### Prerequisites
 - Python 3.10+
-- PostgreSQL (running locally)
-- Google Gemini API Key (free at [aistudio.google.com](https://aistudio.google.com/app/apikey))
+- PostgreSQL running on `localhost:5432`
+- Google Gemini API key → [aistudio.google.com](https://aistudio.google.com/app/apikey)
 
-### 1. Clone & Setup Virtual Environment
+### 1. Clone & Install
 ```bash
-cd "d:\clg projects\empty"
+git clone https://github.com/your-username/quiz-api.git
+cd quiz-api
+
 python -m venv venv
 venv\Scripts\activate        # Windows
-# source venv/bin/activate   # Linux/Mac
+# source venv/bin/activate   # macOS/Linux
+
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment
-```bash
-copy .env.example .env
+### 2. Create PostgreSQL Database
+```sql
+CREATE DATABASE quiz_db;
 ```
-Edit `.env` and fill in your values:
+
+### 3. Configure `.env`
+Create a `.env` file in the project root:
 ```env
-SECRET_KEY=your-secret-key
+SECRET_KEY=your-secure-secret-key-here
+DEBUG=True
+
 DB_NAME=quiz_db
 DB_USER=postgres
 DB_PASSWORD=your_postgres_password
 DB_HOST=localhost
 DB_PORT=5432
+
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-### 3. Create PostgreSQL Database
-```sql
--- Run in psql or pgAdmin
-CREATE DATABASE quiz_db;
-```
-
-### 4. Run Migrations
+### 4. Migrate & Run
 ```bash
 python manage.py migrate
-```
-
-### 5. Create Superuser (for admin panel)
-```bash
-python manage.py createsuperuser
-```
-> Use email as username. This user gets `role=admin` automatically.
-
-### 6. Start Server
-```bash
+python manage.py createsuperuser   # optional — for Django Admin
 python manage.py runserver
 ```
 
-API is now live at: **http://127.0.0.1:8000/**
-
----
-
-## 📖 API Documentation
-
-- **Swagger UI**: http://127.0.0.1:8000/api/docs/
-- **ReDoc**: http://127.0.0.1:8000/api/redoc/
-- **Django Admin**: http://127.0.0.1:8000/admin/
-
----
-
-## 📡 API Endpoints
-
-### Authentication (`/api/v1/auth/`)
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/v1/auth/register/` | None | Register new user, returns JWT tokens |
-| POST | `/api/v1/auth/login/` | None | Login, returns access + refresh tokens |
-| POST | `/api/v1/auth/refresh/` | None | Refresh access token |
-| POST | `/api/v1/auth/logout/` | JWT | Blacklist refresh token |
-
-### Users (`/api/v1/users/`)
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/users/me/` | JWT | Get own profile |
-| PUT/PATCH | `/api/v1/users/me/` | JWT | Update own profile |
-| POST | `/api/v1/users/me/change-password/` | JWT | Change password |
-| GET | `/api/v1/users/me/attempts/` | JWT | My attempt history |
-| GET | `/api/v1/users/admin/list/` | Admin | List all users |
-| GET/PUT | `/api/v1/users/admin/{id}/` | Admin | View/update any user |
-
-### Quizzes (`/api/v1/quizzes/`)
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/quizzes/` | Optional | List public ready quizzes (filterable) |
-| POST | `/api/v1/quizzes/` | JWT | Create quiz + trigger AI generation |
-| GET | `/api/v1/quizzes/my/` | JWT | My created quizzes |
-| GET | `/api/v1/quizzes/{id}/` | Optional | Quiz detail with questions |
-| PUT/PATCH | `/api/v1/quizzes/{id}/` | Owner/Admin | Update quiz metadata |
-| DELETE | `/api/v1/quizzes/{id}/` | Owner/Admin | Delete quiz |
-| POST | `/api/v1/quizzes/{id}/regenerate/` | Owner/Admin | Retry failed AI generation |
-| POST | `/api/v1/quizzes/{id}/attempts/` | JWT | Start a quiz attempt |
-| GET | `/api/v1/quizzes/admin/` | Admin | List all quizzes |
-
-### Attempts (`/api/v1/attempts/`)
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/attempts/{id}/` | Owner/Admin | Full attempt result breakdown |
-| POST | `/api/v1/attempts/{id}/answer/` | JWT | Submit answer for a question |
-| POST | `/api/v1/attempts/{id}/complete/` | JWT | Complete attempt, get final score |
-
-### Analytics (`/api/v1/analytics/`)
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| GET | `/api/v1/analytics/me/` | JWT | Personal stats (attempts, accuracy, points) |
-| GET | `/api/v1/analytics/leaderboard/` | JWT | Top 50 users by total points (cached 10 min) |
-| GET | `/api/v1/analytics/quizzes/{id}/` | Owner/Admin | Per-quiz analytics |
-| GET | `/api/v1/analytics/admin/users/{id}/stats/` | Admin | Any user's stats |
+API live at → **http://127.0.0.1:8000/**  
+Swagger docs → **http://127.0.0.1:8000/api/docs/**
 
 ---
 
 ## 🗄️ Database Schema
 
 ```
-CustomUser (1) ──── (M) Quiz              [creator]
-CustomUser (1) ──── (M) QuizAttempt       [user]
-CustomUser (1) ──── (1) UserStats         [user]
-
-Quiz (1) ──── (M) Question
-Quiz (1) ──── (M) QuizAttempt
-
-Question (1) ──── (M) Choice
-Question (1) ──── (M) AttemptAnswer
-
-QuizAttempt (1) ──── (M) AttemptAnswer
-AttemptAnswer  (M) ──── (1) Choice        [selected_choice]
+User ──1:N──► Quiz ──1:N──► Question
+  │
+  └──1:N──► Attempt ──1:N──► Answer
 ```
 
-### Key Models
 | Model | Key Fields |
-|-------|-----------|
-| `CustomUser` | email (unique login), username, role (user/admin) |
-| `Quiz` | topic, difficulty, question_count, status (draft/generating/ready/failed) |
-| `Question` | text, question_type (mcq/true_false), points, explanation |
-| `Choice` | text, is_correct |
-| `QuizAttempt` | status, score, total_points, correct_answers, time_taken_seconds |
-| `AttemptAnswer` | selected_choice, is_correct, points_earned |
-| `UserStats` | total_attempts, avg_score_percentage, best_score_percentage, accuracy |
+|---|---|
+| `User` | email, username, role (user/admin) |
+| `Quiz` | title, topic, difficulty, status, creator |
+| `Question` | text, choices, correct answer, explanation |
+| `Attempt` | user, quiz, score, status (in_progress / completed) |
+| `Answer` | attempt, question, selected choice, is_correct |
 
 ---
 
-## 🤖 AI Integration (Google Gemini)
+## 📡 API Endpoints
 
-- **Model**: `gemini-1.5-flash` (free tier — 15 requests/min, 1500/day)
-- **Trigger**: Automatically called when `POST /api/v1/quizzes/` is called
-- **Retry Logic**: 3 attempts with exponential backoff on failure
-- **Validation**: AI output is parsed and validated (exactly 1 correct choice per question)
-- **Failure Handling**: Quiz is marked `status=failed` with `error_message`; retry via `POST /api/v1/quizzes/{id}/regenerate/`
+### Authentication
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| POST | `/api/v1/auth/register/` | ❌ | Register + receive JWT tokens |
+| POST | `/api/v1/auth/login/` | ❌ | Login + receive JWT tokens |
+| POST | `/api/v1/auth/refresh/` | ❌ | Refresh access token |
+| POST | `/api/v1/auth/logout/` | ✅ | Logout (blacklists refresh token) |
 
-### Request Body for Quiz Creation
-```json
-{
-  "title": "Python Basics",
-  "topic": "Python programming",
-  "difficulty": "easy",
-  "question_count": 5,
-  "is_public": true,
-  "time_limit_minutes": 10
-}
+### Users
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET/PUT/PATCH | `/api/v1/users/me/` | ✅ | View / update own profile |
+| POST | `/api/v1/users/me/change-password/` | ✅ | Change password |
+| GET | `/api/v1/users/me/attempts/` | ✅ | My attempt history |
+| GET | `/api/v1/users/admin/list/` | Admin | List all users |
+| GET/PUT | `/api/v1/users/admin/{id}/` | Admin | View / manage any user |
+
+### Quizzes
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/v1/quizzes/` | ✅ | List public quizzes |
+| POST | `/api/v1/quizzes/` | ✅ | Create quiz — AI generates questions |
+| GET | `/api/v1/quizzes/my/` | ✅ | My created quizzes |
+| GET | `/api/v1/quizzes/{id}/` | ✅ | View quiz & questions |
+| DELETE | `/api/v1/quizzes/{id}/` | Owner/Admin | Delete quiz |
+| POST | `/api/v1/quizzes/{id}/regenerate/` | Owner/Admin | Retry failed AI generation |
+| POST | `/api/v1/quizzes/{id}/attempts/` | ✅ | Start a new attempt |
+
+### Attempts & Scoring
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/v1/attempts/{id}/` | ✅ | Full result breakdown |
+| POST | `/api/v1/attempts/{id}/answer/` | ✅ | Submit an answer |
+| POST | `/api/v1/attempts/{id}/complete/` | ✅ | Finalize attempt & get score |
+
+### Analytics
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| GET | `/api/v1/analytics/me/` | ✅ | Personal stats (accuracy, score, attempts) |
+| GET | `/api/v1/analytics/leaderboard/` | ✅ | Top 50 users by points |
+| GET | `/api/v1/analytics/quizzes/{id}/` | Owner/Admin | Per-quiz analytics |
+| GET | `/api/v1/analytics/admin/users/{id}/stats/` | Admin | Any user's stats |
+
+---
+
+## 🎯 Quiz Flow
+
+```
+1. Register         →  POST /api/v1/auth/register/
+2. Create a quiz    →  POST /api/v1/quizzes/              (AI generates questions)
+3. Start attempt    →  POST /api/v1/quizzes/{id}/attempts/
+4. Submit answers   →  POST /api/v1/attempts/{id}/answer/ (repeat per question)
+5. Complete quiz    →  POST /api/v1/attempts/{id}/complete/
+6. View results     →  GET  /api/v1/attempts/{id}/
+7. Check stats      →  GET  /api/v1/analytics/me/
 ```
 
 ---
 
-## 🔐 Authentication Flow
+## 🤖 AI Integration
 
-1. Register: `POST /api/v1/auth/register/` → get `access` + `refresh` tokens
-2. Use `access` token in header: `Authorization: Bearer <access_token>`
-3. Access token expires in **1 hour**; use refresh token to renew
-4. Logout blacklists the refresh token (requires `rest_framework_simplejwt.token_blacklist` in INSTALLED_APPS)
-
----
-
-## 📊 Quiz Flow (Step by Step)
-
-```
-1. POST /api/v1/auth/register/         → Get tokens
-2. POST /api/v1/quizzes/               → Create quiz (AI generates questions)
-3. GET  /api/v1/quizzes/{id}/          → View quiz + questions (no correct answers shown)
-4. POST /api/v1/quizzes/{id}/attempts/ → Start attempt → get attempt_id + all questions
-5. POST /api/v1/attempts/{id}/answer/  → Submit answer per question (can update before completing)
-6. POST /api/v1/attempts/{id}/complete/→ Get final score + percentage
-7. GET  /api/v1/attempts/{id}/         → Full breakdown with correct answers + explanations
-8. GET  /api/v1/analytics/me/          → View personal stats
-```
+- **Model**: gemini-2.0-flash
+- **Auto-triggered** when a quiz is created via `POST /api/v1/quizzes/`
+- **Retry logic**: 3 attempts with exponential backoff on failure
+- **Structured output**: Gemini is prompted to return strict JSON (question, choices, correct answer, explanation)
+- **Failure recovery**: Quiz marked `status=failed` → retry via `POST /api/v1/quizzes/{id}/regenerate/`
 
 ---
 
-## ⚡ Performance Considerations
+## 🧠 Key Design Decisions
 
-| Feature | Implementation |
-|---------|---------------|
-| Caching | Public quiz list (5 min), leaderboard (10 min) via Django local-mem cache |
-| Query Optimization | `select_related` / `prefetch_related` on all list/detail views |
-| Pagination | 20 items per page on all list endpoints |
-| Bulk Inserts | Questions and choices saved with `bulk_create` (single DB round-trip) |
-| DB Indexes | On `status`, `is_public`, `topic`, `creator`, `user` fields |
-| Throttling | 50/hour anon, 500/hour authenticated |
+| Decision | Why |
+|---|---|
+| **Email-based auth** | More unique and professional than username |
+| **State machine on Attempt** | Prevents duplicate submissions & score tampering |
+| **Synchronous AI calls** | Simpler than Celery/Redis; fits Gemini free-tier rate limits |
+| **JWT + Blacklist** | Stateless auth with real logout support |
+| **WhiteNoise for static files** | No need for separate CDN/S3 on free tier |
+| **Separate UserStats model** | Avoids expensive aggregations on every analytics request |
 
 ---
 
-## 🏗️ Project Structure
+## 🚧 Challenges Faced
 
-```
-quiz_api/               # Django project settings
-├── settings.py         # All configuration
-└── urls.py             # Root URL config + Swagger
 
-users/                  # Custom user model + auth
-├── models.py           # CustomUser (email-based)
-├── serializers.py      # Register, profile, password change
-├── views.py            # Auth, profile, admin user mgmt
-├── permissions.py      # IsAdmin, IsOwnerOrAdmin
-└── urls/               # auth.py + users.py
+**1. Inconsistent AI Output**  
+Gemini occasionally returns malformed JSON or skips fields. Solved with regex-based JSON fence stripping, strict schema validation in serializers, and a 3-attempt retry loop with exponential backoff before marking the quiz as `failed`.
 
-quizzes/                # Quiz lifecycle + AI generation
-├── models.py           # Quiz, Question, Choice
-├── ai_service.py       # GeminiQuizGenerator (retry logic)
-├── serializers.py      # Create, list, detail, update
-└── views.py            # CRUD + AI trigger + regenerate
 
-attempts/               # Quiz attempt tracking
-├── models.py           # QuizAttempt, AttemptAnswer
-├── serializers.py      # Submit, complete, results
-└── views.py            # Start, answer, complete, history
 
-analytics/              # Stats + leaderboard
-├── models.py           # UserStats (OneToOne)
-├── serializers.py      # Stats, leaderboard, quiz analytics
-└── views.py            # Stats, leaderboard (cached), per-quiz analytics
+
+---
+
+## 🚀 Deploy to Render
+
+### 1. Push to GitHub
+```bash
+git add .
+git commit -m "initial commit"
+git push origin main
 ```
 
+### 2. Create a PostgreSQL Database
+Render Dashboard → **New → PostgreSQL** → Create (free plan)
+
+### 3. Create a Web Service
+Render Dashboard → **New → Web Service** → Connect GitHub repo
+
+| Setting | Value |
+|---|---|
+| Build Command | `./build.sh` |
+| Start Command | `gunicorn quiz_api.wsgi:application --bind 0.0.0.0:$PORT` |
+
+### 4. Set Environment Variables
+In the **Environment** tab:
+
+| Key | Value |
+|---|---|
+| `SECRET_KEY` | Generate: `python -c "import secrets; print(secrets.token_urlsafe(50))"` |
+| `DEBUG` | `False` |
+| `GEMINI_API_KEY` | Your Gemini key |
+| `DATABASE_URL` | Copy from Render PostgreSQL → Connections → Internal URL |
+
+### 5. Deploy
+Click **Create Web Service** — Render runs `build.sh` automatically (installs, migrates, collects static). ✅
+
 ---
 
-## 🛠️ Design Decisions
+## 📁 Project Structure
 
-| Decision | Rationale |
-|----------|-----------|
-| **Email-based auth** | More professional and unique identifier than username |
-| **Per-question answers** | Frontend flexibility — submit as you go, change before completion |
-| **Status field on Quiz** | Allows polling, retry, and failure recovery for AI generation |
-| **Synchronous AI calls** | Simpler than async/Celery; works with free Gemini tier rate limits |
-| **`is_correct` hidden** | Not returned during active quiz; only shown after `complete` |
-| **JWT + Blacklist** | Secure stateless auth with real logout support |
-| **UserStats as separate model** | Avoid expensive aggregation queries on every analytics request |
-
----
-
-## 🔧 Challenges & Solutions
-
-| Challenge | Solution |
-|-----------|----------|
-| AI returns inconsistent JSON | Regex-based code fence stripping + strict validation with retry |
-| Correct answers exposure | Separate serializers: `ChoiceSerializer` (no `is_correct`) vs `ChoiceWithAnswerSerializer` |
-| Performance on list views | `select_related` + `prefetch_related` + caching |
-| Stats staying consistent | Stats updated atomically on attempt completion |
-#   q u i z - a p i  
- 
+```
+quiz-api/
+├── quiz_api/        # Django settings & root URLs
+├── users/           # Auth, JWT, user management
+├── quizzes/         # Quiz CRUD + AI generation
+├── attempts/        # Attempt tracking & scoring
+├── analytics/       # Stats & leaderboard
+├── requirements.txt
+├── Procfile         # Start command for Render
+└── build.sh         # Build script (install + migrate + collectstatic)
+```
