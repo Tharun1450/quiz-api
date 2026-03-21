@@ -239,3 +239,7 @@ quiz-api/
 ├── Procfile         # Start command for Render
 └── build.sh         # Build script (install + migrate + collectstatic)
 ```
+
+
+## Demo / Deployment
+- Live Demo:  https://quiz-api-1-iq68.onrender.com
